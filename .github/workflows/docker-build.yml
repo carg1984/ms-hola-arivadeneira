@@ -15,13 +15,13 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      # - name: Docker Login
-      #   run: docker login -u carg1984 -p ${{ secrets.DOCKERHUBFINAL_PATH }}
+      - name: Docker Login
+        run: docker login -u carg1984 -p ${{ secrets.DOCKERHUBFINAL_PATH }}
       
-      # - name: Build image
-      #   run: |
-      #     docker build -t carg1984/ms-hola-arivadeneira-imagen:${{ github.run_id }} .
+      - name: Build image
+        run: |
+          docker build -t carg1984/ms-hola-arivadeneira-imagen:${{ github.run_id }} .
 
-      # - name: Push image
-      #   run: |
-      #     docker push carg1984/ms-hola-arivadeneira-imagen:${{ github.run_id }}
+      - name: Push image
+        run: |
+          docker push carg1984/ms-hola-arivadeneira-imagen:${{ github.run_id }}
