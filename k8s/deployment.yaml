@@ -1,0 +1,40 @@
+# apiVersion: apps/v1
+# kind: Deployment
+# metadata:
+#   name: ms-hola-arivadeneira-imagen
+#   namespace: carg1984-dev
+#   labels:
+#     app: ms-hola-arivadeneira-imagen
+# spec:
+#   replicas: 1
+#   selector:
+#     matchLabels:
+#       app: ms-hola-arivadeneira-imagen
+#   template:
+#     metadata:
+#       labels:
+#         app: ms-hola-arivadeneira-imagen
+#     spec:
+#       containers:
+#         - name: ms-hola-arivadeneira-imagen
+#           image: carg1984/ms-hola-arivadeneira-imagen:48194790723
+#           envFrom:
+#             - configMapRef:
+#                 name: ms-hola-arivadeneira-imagen-config
+#           ports:
+#             - containerPort: 8000
+#           livenessProbe:
+#             httpGet:
+#               path: /live
+#               port: 8000
+#             initialDelaySeconds: 5
+#             periodSeconds: 10
+#             timeoutSeconds: 2
+#             failureThreshold: 3
+#           resources:
+#             requests:
+#               cpu: "500m"
+#               memory: "1G"
+#             limits:
+#               cpu: "1000m"
+#               memory: "2G"
