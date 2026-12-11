@@ -4,24 +4,61 @@ on:
   push:
     branches:
       - main
+    workflow_dispatch:        # permite relanzarlo a mano (útil por el apagado de 12 h)
 
-permissions:
-  contents: read
+env:
+  SERVICIO: ms-hola
+  IMAGEN: docker.io/${{ vars.DOCKERHUB_USERNAME }}/ms-hola-arivadeneira-imagen
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUBFINAL_PATH }}
+
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGEN }}:${{ github.sha }}
+            ${{ env.IMAGEN }}:latest
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      NS: ${{ secrets.OPENSHIFT_NAMESPACE }}
+    steps:
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Docker Login
-        run: docker login -u carg1984 -p ${{ secrets.DOCKERHUBFINAL_PATH }}
-      
-      - name: Build image
-        run: |
-          docker build -t carg1984/ms-hola-arivadeneira-imagen:${{ github.run_id }} .
+      - name: Install OpenShift tools
+        uses: redhat-actions/openshift-tools-installer@v1
+        with:
+          oc: "4"
 
-      - name: Push image
+      - name:  Login OpenShift
+        run: oc login --token="${{ secrets.OPENSHIFT_TOKEN }}" --server="${{ secrets.OPENSHIFT_SERVER }}"
+
+      - name: Apply Kubernetes manifests
+        run: oc apply -n "$NS" -f k8s/
+
+      - name: Update deployment image
+        run: oc set image -n "$NS" deployment/$SERVICIO $SERVICIO=$IMAGEN:${{ github.sha }}
+
+      - name: Check Sandbox
         run: |
-          docker push carg1984/ms-hola-arivadeneira-imagen:${{ github.run_id }}
+          R=$(oc get deploy/$SERVICIO -n "$NS" -o jsonpath='{.spec.replicas}')
+          if [ "$R" = "0" ]; then oc scale deploy/$SERVICIO -n "$NS" --replicas=1; fi
+
+      - name: Verify deployment
+        run: oc rollout status -n "$NS" deployment/$SERVICIO --timeout=180s

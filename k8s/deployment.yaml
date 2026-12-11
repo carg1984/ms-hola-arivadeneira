@@ -1,40 +1,46 @@
 apiVersion: apps/v1
 kind: Deployment
+
 metadata:
-  name: ms-hola-arivadeneira-imagen
-  namespace: carg1984-dev
+  name: ms-hola
   labels:
-    app: ms-hola-arivadeneira-imagen
+    app: ms-hola 
+    app.kubernetes.io/part-of: proyecto-final
+
 spec:
-  replicas: 1
   selector:
     matchLabels:
-      app: ms-hola-arivadeneira-imagen
+      app: ms-hola
+
   template:
     metadata:
       labels:
-        app: ms-hola-arivadeneira-imagen
+        app: ms-hola
+
     spec:
       containers:
-        - name: ms-hola-arivadeneira-imagen
-          image: carg1984/ms-hola-arivadeneira-imagen:1
-          envFrom:
-            - configMapRef:
-                name: ms-hola-arivadeneira-imagen-config
+        - name: ms-hola
+          image: docker.io/carg1984/ms-hola-arivadeneira-imagen:latest
+
           ports:
             - containerPort: 8000
+
+          envFrom:
+            - configMapRef:
+                name: ms-hola-config
+
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+
           livenessProbe:
             httpGet:
               path: /live
               port: 8000
             initialDelaySeconds: 5
             periodSeconds: 10
-            timeoutSeconds: 2
-            failureThreshold: 3
-          resources:
-            requests:
-              cpu: "500m"
-              memory: "1G"
-            limits:
-              cpu: "1000m"
-              memory: "2G"
