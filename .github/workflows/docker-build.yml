@@ -20,7 +20,7 @@ jobs:
       
       - name: Build image
         run: |
-          docker build -t carg1984/ms-hola-arivadeneira-imagen:${{ github.run_id }} .
+          docker build -t carg1984/ms-hola-arivadeneira-imagen:${{ github.run_idd }} .
 
       - name: Push image
         run: |
